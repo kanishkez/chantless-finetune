@@ -1,0 +1,65 @@
+# Floor phase only: base Qwen3-4B on BIRD. Stop at --upto sanity.
+run_id: @RUN_ID@
+run_root: @WORK@/runs
+scratch_root: auto
+objective_mode: preserve
+start_tier: Q4_K
+ladder: [BF16, Q8_0, Q6_K, Q5_K, Q4_K, Q3_K, Q2_K, IQ2_XS, IQ1_S]
+
+source:
+  repo: Qwen/Qwen3-4B
+  revision: @BASE_SHA@
+  hf_dir: @WORK@/Qwen3-4B
+  gguf: @WORK@/gguf/base-bf16.gguf
+  expected_gguf_sha256: @BASE_SHA@
+
+toolchain:
+  llama_bin: @WORK@/toolchain/llama-afe77e18/build/bin
+  traj_kl: @WORK@/toolchain/bin/traj-kl
+  logodds: @WORK@/toolchain/bin/logodds
+  tokdocs: @WORK@/toolchain/bin/tokdocs
+  gpus: ["0"]
+
+env:
+  module: bird_env
+  kwargs:
+    hf_dir: @WORK@/Qwen3-4B
+    split_files: [@REPO@/splits/search.jsonl, @REPO@/splits/select.jsonl, @REPO@/splits/exam_placeholder.jsonl]
+    max_tokens: 512
+    context: 12288
+
+serving:
+  slots_per_gpu: 16
+  ctx_per_slot: 12288
+  cache_prompt: false
+  flash_attn: "on"
+
+decoding:            # same as the eval
+  temperature: 0.0
+  top_k: 1
+  max_tokens: 512
+  enable_thinking: false
+
+pool:
+  tasks_per_split: {search: 518, select: 556}
+
+stats:               # greedy, so 1 episode per task and a small pool
+  margin: 0.10
+  allow_small_pool: true
+
+sanity:
+  solo_tiers: [Q8_0]   # only the Q8_0 floor test is needed
+
+learner:
+  allow_drop: false
+  algo: oneshot
+  target_bytes: @BUDGET@
+  oneshot_tiers: [Q8_0, Q6_K, Q4_K, Q3_K, Q2_K, IQ2_XS]
+  widths: true
+  width_fractions: [0.875, 0.75, 0.5]
+  width_step: 256
+  vocab_k: null          # "auto" picks K=16384, which drops tokens the held-out DBs need
+
+probe:
+  clamp_workers: true
+  splice_cache: true

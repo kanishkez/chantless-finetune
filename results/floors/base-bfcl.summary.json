@@ -1,0 +1,72 @@
+{
+ "label": "base-bfcl",
+ "attn": {
+  "n": 36,
+  "min": 0.050211097803269995,
+  "median": 0.6577184514544401,
+  "max": 2.8777701409812786,
+  "n_over_limit": 12,
+  "floored_at_Q8_0": 12
+ },
+ "ffn": {
+  "n": 36,
+  "min": 0.018927076164564127,
+  "median": 0.22108750674241534,
+  "max": 1.464727221133072,
+  "n_over_limit": 2,
+  "floored_at_Q8_0": 2
+ },
+ "head": {
+  "n": 1,
+  "min": 0.045156648567234996,
+  "median": 0.045156648567234996,
+  "max": 0.045156648567234996,
+  "n_over_limit": 0,
+  "floored_at_Q8_0": 0
+ },
+ "min_tier_counts": {
+  "Q8_0": 73
+ },
+ "uniform_Q8_0": {
+  "kl_gen": 0.00079606287,
+  "kl_task": 7.6629217e-05,
+  "bytes": 4280404992,
+  "bpw": 8.512992301928254,
+  "bytes_saved": 3770880000,
+  "task": 7.6629217e-05
+ },
+ "proxy_seq_tokens": {
+  "n": 69,
+  "min": 237,
+  "median": 370,
+  "p90": 695,
+  "max": 1879,
+  "mean": 468.8
+ },
+ "proxy_target_tokens": {
+  "n": 69,
+  "min": 22,
+  "median": 39,
+  "p90": 52,
+  "max": 80,
+  "mean": 40.5
+ },
+ "proxy_prompt_tokens_approx": {
+  "n": 69,
+  "min": 209,
+  "median": 335,
+  "p90": 645,
+  "max": 1818,
+  "mean": 428.3
+ },
+ "pool": {
+  "search": {
+   "screened": 80,
+   "reliable": 69
+  },
+  "select": {
+   "screened": 80,
+   "reliable": 56
+  }
+ }
+}

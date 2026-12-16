@@ -1,0 +1,69 @@
+# Floor phase only: Chantless's own Qwen3-4B BFCL example (configs/extract-example.yaml). Stop at --upto sanity.
+run_id: @RUN_ID@
+run_root: @WORK@/runs
+scratch_root: auto
+objective_mode: preserve
+start_tier: Q4_K
+ladder:
+  - BF16
+  - Q8_0
+  - Q6_K
+  - Q5_K
+  - Q4_K
+  - Q3_K
+  - Q2_K
+  - IQ2_XS
+  - IQ1_S
+
+source:
+  repo: Qwen/Qwen3-4B
+  revision: 1cfa9a7208912126459214e8b04321603b3df60c
+  hf_dir: @WORK@/Qwen3-4B
+  gguf: @WORK@/gguf/base-bf16.gguf
+
+toolchain:
+  llama_bin: @WORK@/toolchain/llama-afe77e18/build/bin
+  traj_kl: @WORK@/toolchain/bin/traj-kl
+  logodds: @WORK@/toolchain/bin/logodds
+  tokdocs: @WORK@/toolchain/bin/tokdocs
+  gpus: ["0"]
+
+env:
+  module: chantless.env.bfcl
+  kwargs:
+    hf_dir: @WORK@/Qwen3-4B
+    max_tokens: 1024
+    context: 8192
+
+serving:
+  slots_per_gpu: 4
+  ctx_per_slot: 8192
+  cache_prompt: false
+  flash_attn: "on"
+
+decoding:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  max_tokens: 1024
+  enable_thinking: false
+
+pool:
+  tasks_per_split:
+    search: 80
+    select: 80
+    exam: 160
+
+probe:
+  clamp_workers: true
+  splice_cache: true
+
+stats:
+  allow_small_pool: true   # the 80/80 example pools are below the aa pool-size rule
+
+sanity:
+  solo_tiers: [Q8_0]       # only the Q8_0 floor test is needed
+
+learner:
+  allow_drop: false

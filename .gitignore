@@ -1,0 +1,12 @@
+work/
+logs/
+splits/*.jsonl
+splits/gold_cache/
+results/summary/
+results/parts/
+results/analysis/
+__pycache__/
+.venv/
+*.gguf
+*.safetensors
+.DS_Store
